@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wishlume | 3D New Year Letter with Your Song and Fireworks</title>
+<meta name="description" content="Make a free 3D New Year letter link for a friend or partner, add a YouTube song, pick the best part and watch fireworks.">
+<link rel="canonical" href="https://YOUR-USERNAME.github.io/wishlume/">
+<meta property="og:title" content="Wishlume: a 3D letter with your song">
+<meta property="og:description" content="Open an envelope of light made for friends and loved ones.">
+<meta property="og:url" content="https://YOUR-USERNAME.github.io/wishlume/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Wishlume","url":"https://YOUR-USERNAME.github.io/wishlume/","applicationCategory":"EntertainmentApplication","offers":{"@type":"Offer","price":"0"}}</script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--a:#38bdf8;--b:#4361ee}
+body{margin:0;min-height:100vh;background:#05030f;color:#fff;font:14px/1.6 Unbounded,sans-serif;text-align:center}
+body.love{--a:#ff4d8d;--b:#ffb199;background:#17030f}
+canvas{position:fixed;inset:0;touch-action:none}
+main{position:relative;pointer-events:none;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:1rem;box-sizing:border-box}
+#p{pointer-events:auto;width:100%;max-width:430px;box-sizing:border-box;padding:1.1rem;border-radius:28px;background:#ffffff12;border:1px solid #fff3;backdrop-filter:blur(8px);animation:up .6s}
+@keyframes up{from{opacity:0;transform:perspective(600px) rotateX(35deg) translateY(60px)}}
+h1,h2{margin:.2em 0;font-size:1.3rem}
+button,input,textarea{font:inherit;color:#fff;border-radius:18px;border:1px solid var(--a);background:#0008;padding:.65rem .9rem;margin:.25rem;box-sizing:border-box}
+button{cursor:pointer;font-weight:800}
+button:hover,.go{background:linear-gradient(120deg,var(--a),var(--b));color:#10031a}
+input,textarea{width:100%}
+.note{font:600 1.5rem/1.35 Caveat,cursive;white-space:pre-wrap;overflow-wrap:anywhere}
+#fw{z-index:1;pointer-events:none}
+#song{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:5;width:240px;visibility:hidden}
+footer{position:relative;max-width:600px;margin:auto;padding:2rem 1rem;font-family:sans-serif;opacity:.8}
+.env{position:relative;width:240px;height:150px;margin:60px auto 16px;perspective:800px;cursor:pointer;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotateY(12deg)}}
+.env div{position:absolute;inset:0;border-radius:10px;transition:transform .8s}
+.back{background:var(--b)}
+.env .paper{inset:10px;background:#fff8ee;color:#222;padding-top:20px;transition:transform 1s .6s}
+.env .front{background:var(--a);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%)}
+.env .flap{background:var(--b);filter:brightness(1.2);clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:top;z-index:2}
+.env .seal{inset:55px 0 auto;font-size:44px;z-index:3;animation:beat 1s infinite}
+@keyframes beat{50%{scale:1.2}}
+.env.open .flap{transform:rotateX(180deg);z-index:0}
+.env.open .paper{transform:translateY(-75px)}
+.env.open .seal{display:none}
+#show{position:fixed;left:0;right:0;bottom:14%;z-index:4;pointer-events:none;font:800 clamp(1.5rem,8vw,3rem)/1.5 Unbounded,sans-serif;padding:0 1rem;text-shadow:0 0 18px var(--a),0 0 40px var(--b)}
+#show .w{display:inline-block;white-space:nowrap;margin:0 .3em}
+#show i{display:inline-block;font-style:normal;animation:in .7s both,dance .8s ease-in-out infinite alternate}
+@keyframes in{from{opacity:0;translate:var(--x) 0;rotate:200deg}}
+@keyframes dance{to{transform:translateY(-12px) rotate(8deg)}}
+.rise{position:fixed;bottom:-30px;z-index:1;pointer-events:none;animation:rise 5s linear forwards}
+@keyframes rise{to{transform:translateY(-110vh) rotate(40deg)}}
+.gone{transition:opacity 1.2s,transform 1.2s;opacity:0;transform:perspective(600px) rotateY(90deg) scale(.3)}
+</style>
+</head>
+<body>
+<canvas id="fw"></canvas><div id="song"></div><div id="show" aria-live="polite"></div>
+<main><div id="p"></div></main>
+<footer><h1>Wishlume: 3D New Year letters</h1><p>Write a letter to a friend or someone you love, add your song from YouTube, choose the part that matters, and share one link. They open a 3D envelope, hear the song and watch fireworks. Free, with no sign-up.</p></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const P=document.getElementById('p'),N=3500,R=Math.random;
+const WHO={friend:{t:'My friend',moods:{'Party 🎉':'Year new, chaos same. You are still my favourite troublemaker.','Grateful 🤝':'Thank you for showing up for me. I hope this year is kind to you.','Sorry 🕊️':'I messed up or drifted. I miss us and want to fix it.','Nostalgic 📼':'Remember our old jokes? Let’s make new ones this year.'}},
+love:{t:'My love',moods:{'Romantic 💞':'Of all my midnights, I want every one with you.','Missing you 🌙':'The year changed, and I still wished you were next to me.','Sorry 🥺':'I don’t want to carry our silence into a new year.','Playful 😘':'My resolution: annoy you lovingly, every single day.'}}};
+const GAP={'Today':'We talked today, and I still had more to say.','A few weeks':'It’s been a few weeks. Too long for us.','Months':'Months went by quietly, but I didn’t forget you.','A year or more':'It’s been so long. I’m taking the first step.'};
+let S={};
+
+let ren,pos,goal,col,pts,scene,cam,rx=0,ry=0;
+function shape(kind,text){
+ const out=[];
+ if(kind==='text'){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=600;c.height=200;x.font='800 140px Unbounded,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(text,300,100,580);
+  const d=x.getImageData(0,0,600,200).data,h=[];for(let y=0;y<200;y+=3)for(let X=0;X<600;X+=3)if(d[(y*600+X)*4+3]>128)h.push([(X-300)/9,(100-y)/9]);
+  for(let i=0;i<N;i++){const q=h.length?h[i%h.length]:[0,0];out.push(q[0],q[1],R()*3)}}
+ else for(let i=0;i<N;i++){const t=R()*6.283,u=R()*6.283;
+  if(kind==='heart'){const k=.8+R()*.2;out.push(16*Math.sin(t)**3*k,(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*k,(R()-.5)*8*(1-k*.6))}
+  else if(kind==='galaxy'){const r=2+R()*22,a=r*.35+(i%4)*1.571+R()*.5;out.push(Math.cos(a)*r,(R()-.5)*3+Math.sin(a)*r*.45,Math.sin(a)*r)}
+  else{const r=13+R();out.push(r*Math.sin(u)*Math.cos(t),r*Math.cos(u),r*Math.sin(u)*Math.sin(t))}}
+ return out}
+function morph(k,t){if(!pts)return;if(k!=='name'){goal=shape(k,t);return}
+ goal=shape('text',t);if(S.w==='love'){const h=shape('heart');for(let i=0;i<N*3;i+=9){goal[i]=h[i]*1.9;goal[i+1]=h[i+1]*1.5;goal[i+2]=h[i+2]}}}
+function paint(){if(!pts)return;const css=getComputedStyle(document.body),A=new THREE.Color(css.getPropertyValue('--a').trim()),B=new THREE.Color(css.getPropertyValue('--b').trim());
+ for(let i=0;i<N;i++){const c=A.clone().lerp(B,R());col.set([c.r,c.g,c.b],i*3)}pts.geometry.attributes.color.needsUpdate=true}
+function boom(){if(pts)for(let i=0;i<N*3;i++)pos[i]+=(R()-.5)*30}
+function init(){
+ if(!window.THREE)return;
+ try{ren=new THREE.WebGLRenderer({alpha:true,antialias:true})}catch(e){return}
+ document.body.prepend(ren.domElement);scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(60,1,1,500);
+ pos=new Float32Array(N*3).map(()=>(R()-.5)*90);col=new Float32Array(N*3);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ pts=new THREE.Points(g,new THREE.PointsMaterial({size:.45,vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));scene.add(pts);
+ const size=()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.position.z=Math.max(48,40/cam.aspect);cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.22,innerWidth,innerHeight);cam.updateProjectionMatrix()};
+ addEventListener('resize',size);size();
+ addEventListener('pointermove',e=>{ry=(e.clientX/innerWidth-.5)*1.2;rx=(e.clientY/innerHeight-.5)*.6});
+ ren.domElement.addEventListener('pointerdown',boom);
+ goal=shape('text','2027');paint();
+ (function tick(t){for(let i=0;i<N*3;i++)pos[i]+=(goal[i]-pos[i])*.045;g.attributes.position.needsUpdate=true;
+  pts.rotation.y+=(ry+Math.sin(t/2500||0)*.25-pts.rotation.y)*.05;pts.rotation.x+=(rx-pts.rotation.x)*.05;
+  ren.render(scene,cam);requestAnimationFrame(tick)})(0)}
+
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e}
+function screen(title,...kids){P.replaceChildren(el('h2',title),...kids);P.style.animation='none';P.offsetWidth;P.style.animation=''}
+function btn(label,fn,cls){const b=el('button',label,cls);b.onclick=fn;return b}
+function theme(w){document.body.className=w==='love'?'love':'';paint()}
+
+const $song=document.getElementById('song');let clip=null;
+const vid=u=>(String(u).match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/)||[])[1];
+const secs=t=>String(t||'').split(':').reduce((a,v)=>a*60+ +v,0)||0;
+function stop(){clip=null;$song.replaceChildren();$song.style.visibility='hidden'}
+function load(v,s,e){stop();if(/^[\w-]{11}$/.test(v||''))clip={v,s:+s||0,e:+e>(+s||0)?+e:0}}
+function play(){if(!clip)return;const f=document.createElement('iframe'),a=el('a','Not playing? Open on YouTube');
+ f.width=240;f.height=200;f.title='Your song';f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';f.style.border=0;
+ f.src='https://www.youtube.com/embed/'+clip.v+'?autoplay=1&playsinline=1&start='+clip.s+(clip.e?'&end='+clip.e:'');
+ a.href='https://youtu.be/'+clip.v+'?t='+clip.s;a.target='_blank';a.style.cssText='display:block;color:#fff;background:#000c;font-size:12px';
+ $song.replaceChildren(f,a);$song.style.visibility='visible'}
+
+const F=document.getElementById('fw'),X=F.getContext('2d');let sparks=[],show=false,timer;
+function burst(x,y){const h=R()*360;for(let i=0;i<70;i++){const a=R()*6.283,v=1+R()*4;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,h})}}
+function fireworks(on){show=on;clearInterval(timer);if(on){F.width=innerWidth;F.height=innerHeight;timer=setInterval(()=>burst(R()*F.width,R()*F.height*.5),500)}}
+addEventListener('pointerdown',e=>{if(show&&e.target.tagName!=='BUTTON')burst(e.clientX,e.clientY)});
+(function spark(){X.clearRect(0,0,F.width,F.height);sparks=sparks.filter(p=>p.l>0);for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.l-=.014;X.fillStyle=`hsla(${p.h},100%,65%,${p.l})`;X.fillRect(p.x,p.y,3,3)}requestAnimationFrame(spark)})();
+
+const $show=document.getElementById('show');let running,waiting,hearts;
+function note(m){const n=el('p',m);n.style.cssText='margin:0;background:#000c;font-size:12px';$song.append(n)}
+function words(text){let k=0;$show.replaceChildren(...text.split(/\s+/).map(w=>{const sp=el('span','','w');for(const ch of w){const i=el('i',ch);i.style.setProperty('--x',(k%2?'':'-')+'100vw');i.style.animationDelay=k++*.06+'s,'+(.7+k*.06)+'s';sp.append(i)}return sp}))}
+function endShow(){clearInterval(running);clearInterval(hearts);clearTimeout(waiting);running=0;$show.replaceChildren();P.classList.remove('gone');P.style.display=''}
+function startShow(){endShow();P.classList.add('gone');
+ waiting=setTimeout(()=>{P.style.display='none';play();
+  const lines=['Happy New Year 2027',S.t],w=(S.n||'').split(/\s+/).filter(Boolean);for(let i=0;i<w.length;i+=3)lines.push(w.slice(i,i+3).join(' '));lines.push('With love, '+S.f);
+  let t=0,last=-1;const d=clip?(clip.e?clip.e-clip.s:60):30;morph('name',S.t);
+  hearts=setInterval(()=>{const h=el('span',S.w==='love'?'💖':'💙','rise');h.style.left=R()*95+'vw';document.body.append(h);setTimeout(()=>h.remove(),5000)},450);
+  running=setInterval(()=>{t+=.2;const i=Math.min(lines.length-1,Math.floor(t/d*lines.length));
+   if(i!==last){last=i;words(lines[i])}
+   if(t>=d)finish()},200)},1200)}
+function finish(){endShow();stop();fireworks(true);morph('name',S.t);
+ screen('Forever yours to replay, '+S.t,btn('↻ Play again',()=>{fireworks(false);receive()},'go'),btn('Send one back',home))}
+
+function home(){endShow();stop();fireworks(false);S={};theme('friend');morph('text','2027');
+ screen('Happy New Year! Who is on your mind?',...Object.keys(WHO).map(k=>btn(WHO[k].t,()=>{S.w=k;theme(k);morph(k==='love'?'heart':'galaxy');gap()})))}
+function gap(){screen('Since when have you not talked?',...Object.keys(GAP).map(g=>btn(g,()=>{S.g=g;mood()})),btn('← Back',home))}
+function mood(){screen('What’s your mood?',...Object.keys(WHO[S.w].moods).map(m=>btn(m,()=>{S.m=m;morph('sphere');write()})),btn('← Back',gap))}
+function write(){
+ const f=el('input'),t=el('input'),m=el('textarea');f.placeholder='Your name';t.placeholder=S.w==='love'?'Their name or pet name':'Friend’s name';f.maxLength=t.maxLength=20;m.rows=4;m.maxLength=400;
+ m.value=GAP[S.g]+'\n'+WHO[S.w].moods[S.m];
+ const out=el('input');out.readOnly=true;out.placeholder='Your link appears here';
+ const u=el('input'),a=el('input'),z=el('input');u.placeholder='YouTube song link (optional)';a.placeholder='Song starts at, e.g. 0:45';z.placeholder='Song ends at, e.g. 1:30';
+ const test=()=>{if(!vid(u.value)){u.value='';u.placeholder='Paste a valid YouTube link';return}load(vid(u.value),secs(a.value),secs(z.value));play()};
+ const link=()=>{Object.assign(S,{v:vid(u.value)||'',s:secs(a.value),e:secs(z.value)});Object.assign(S,{f:f.value.trim()||'Someone',t:t.value.trim()||(S.w==='love'?'love':'friend'),n:m.value});return location.href.split('#')[0]+'#'+new URLSearchParams(S)};
+ screen('Write it your way',f,t,m,u,a,z,btn('▶ Test song part',test),
+  btn('Copy magic link',async()=>{out.value=link();try{await navigator.clipboard.writeText(out.value);out.select()}catch(e){out.select()}},'go'),
+  btn('WhatsApp',()=>open('https://wa.me/?text='+encodeURIComponent('✨ Open your New Year surprise: '+link()))),
+  btn('Preview',()=>{link();receive()}),btn('← Back',mood),out)}
+function receive(){endShow();stop();theme(S.w);morph('heart');load(S.v,S.s,S.e);
+ const env=el('div','','env');for(const c of ['back','paper','front','flap','seal'])env.append(el('div',c==='seal'?(S.w==='love'?'❤️':'💙'):c==='paper'?'For '+S.t:'',c));
+ let opened=false;env.onclick=()=>{if(opened)return;opened=true;env.classList.add('open');boom();morph('name',S.t);setTimeout(letter,2200)};
+ screen('A letter for '+S.t,env,el('p','Tap the heart to open'))}
+function letter(){morph('name',S.t);const go=()=>startShow();
+ screen('Happy New Year 2027, '+S.t,el('p',S.n,'note'),el('p','From '+S.f),el('p','Your music show begins in a moment…'),btn('🎵 Start now',go,'go'));
+ waiting=setTimeout(go,Math.min(25000,8000+(S.n||'').length*60))}
+
+init();
+const q=new URLSearchParams(location.hash.slice(1));
+if(WHO[q.get('w')]&&q.get('f')){S=Object.fromEntries(q);receive()}else home();
+document.fonts.ready.then(()=>{if(!S.w)morph('text','2027')});
+addEventListener('hashchange',()=>location.reload());
+</script>
+</body>
+</html>
