@@ -11,7 +11,8 @@
 | Feature | What it does |
 |---|---|
 | 🌌 3D particle sky | Forms “2027”, a galaxy, a heart and names |
-| 💞 Two worlds | Pink for your love, blue for a friend |
+| 🏡 Three worlds | Gold for family, pink for love, blue for friends |
+| 🏮 Family lanterns | Names float up on lanterns, each with a blessing |
 | 🕰️ Time apart | Starts your message based on when you last talked |
 | 🎭 Moods | Four moods for each world |
 | ✉️ 3D envelope | ❤️ seal for love, 💙 seal for friends |
@@ -21,7 +22,7 @@
 
 ## 📤 How to send a wish
 
-1. Choose **My friend** or **My love**.
+1. Choose **My family**, **My friend** or **My love**. For family, pick who it is for and add everyone’s names, separated by commas.
 2. Pick how long since you talked.
 3. Pick your mood.
 4. Enter your name and their name.
