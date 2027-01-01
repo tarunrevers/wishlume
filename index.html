@@ -53,17 +53,22 @@ footer{position:relative;max-width:600px;margin:auto;padding:2rem 1rem;font-fami
 input,textarea{font-size:16px}
 body.playing main{padding-bottom:250px}
 body.playing #show{bottom:250px}
+body.family{--a:#ffd166;--b:#ff8c42;background:#160b02}
+.lan{position:fixed;bottom:-90px;z-index:1;pointer-events:none;width:70px;padding:16px 4px;border-radius:45% 45% 30% 30%;background:radial-gradient(#fff3b0,#ff8c42 75%);box-shadow:0 0 35px #ff9f43;color:#401800;font-size:11px;font-weight:800;overflow-wrap:anywhere;animation:rise 9s linear forwards}
 </style>
 </head>
 <body>
 <canvas id="fw"></canvas><div id="song"></div><div id="show" aria-live="polite"></div>
 <main><div id="p"></div></main>
-<footer><h1>Wishlume: 3D New Year letters</h1><p>Write a letter to a friend or someone you love, add your song from YouTube, choose the part that matters, and share one link. They open a 3D envelope, hear the song and watch fireworks. Free, with no sign-up.</p></footer>
+<footer><h1>Wishlume: 3D New Year letters</h1><p>Write a letter to your family, a friend or someone you love, add your song from YouTube, choose the part that matters, and share one link. They open a 3D envelope, hear the song and watch fireworks. Free, with no sign-up.</p></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const P=document.getElementById('p'),N=3500,R=Math.random;
 const WHO={friend:{t:'My friend',moods:{'Party 🎉':'Year new, chaos same. You are still my favourite troublemaker.','Grateful 🤝':'Thank you for showing up for me. I hope this year is kind to you.','Sorry 🕊️':'I messed up or drifted. I miss us and want to fix it.','Nostalgic 📼':'Remember our old jokes? Let’s make new ones this year.'}},
 love:{t:'My love',moods:{'Romantic 💞':'Of all my midnights, I want every one with you.','Missing you 🌙':'The year changed, and I still wished you were next to me.','Sorry 🥺':'I don’t want to carry our silence into a new year.','Playful 😘':'My resolution: annoy you lovingly, every single day.'}}};
+WHO.family={t:'My family 🏡',moods:{'Blessings 🙏':'May our home be full of health, peace and laughter all year.','Thank you 🤍':'Everything good in me started at home. Thank you.','Missing home 🏠':'I may be away, but my heart is at the dinner table with you.','Celebration 🎉':'More food, more photos, more fights over the remote. Happy New Year!'}};
+const REL={'Mom':'Maa, your love is my first and safest home.','Dad':'Papa, thank you for the strength you quietly gave me.','Grandparents':'Your blessings are the light of our family.','Brother or Sister':'My first friend and favourite rival, this one is for you.','Whole family':'To my whole family, my favourite people in the world.'};
+const ICON={love:'❤️',friend:'💙',family:'🏡'},SKY={love:'heart',friend:'galaxy',family:'home'};
 const GAP={'Today':'We talked today, and I still had more to say.','A few weeks':'It’s been a few weeks. Too long for us.','Months':'Months went by quietly, but I didn’t forget you.','A year or more':'It’s been so long. I’m taking the first step.'};
 let S={};
 
@@ -73,13 +78,16 @@ function shape(kind,text){
  if(kind==='text'){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=600;c.height=200;x.font='800 140px Unbounded,sans-serif';x.textAlign='center';x.textBaseline='middle';x.font='800 '+Math.min(180,140*570/(x.measureText(text).width||1))+'px Unbounded,sans-serif';x.fillText(text,300,100,580);
   const d=x.getImageData(0,0,600,200).data,h=[];for(let y=0;y<200;y+=3)for(let X=0;X<600;X+=3)if(d[(y*600+X)*4+3]>128)h.push([(X-300)/9,(100-y)/9]);
   for(let i=0;i<N;i++){const q=h.length?h[i%h.length]:[0,0];out.push(q[0],q[1],R()*3)}}
+ else if(kind==='home'){const L=[[-34,10,0,28],[0,28,34,10],[-34,10,-34,-16],[34,10,34,-16],[-34,-16,34,-16]];
+  for(let i=0;i<N;i++){const [a,b,c,d]=L[i%5],k=R();out.push(a+(c-a)*k+R()-.5,b+(d-b)*k+R()-.5,(R()-.5)*6)}}
  else for(let i=0;i<N;i++){const t=R()*6.283,u=R()*6.283;
   if(kind==='heart'){const k=.8+R()*.2;out.push(16*Math.sin(t)**3*k,(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*k,(R()-.5)*8*(1-k*.6))}
   else if(kind==='galaxy'){const r=2+R()*22,a=r*.35+(i%4)*1.571+R()*.5;out.push(Math.cos(a)*r,(R()-.5)*3+Math.sin(a)*r*.45,Math.sin(a)*r)}
   else{const r=13+R();out.push(r*Math.sin(u)*Math.cos(t),r*Math.cos(u),r*Math.sin(u)*Math.sin(t))}}
  return out}
 function morph(k,t){if(!pts)return;if(k!=='name'){goal=shape(k,t);return}
- goal=shape('text',t);if(S.w==='love'){const h=shape('heart');for(let i=0;i<N*3;i+=9){goal[i]=h[i]*1.9;goal[i+1]=h[i+1]*1.5;goal[i+2]=h[i+2]}}}
+ goal=shape('text',t);if(S.w==='family'){const h=shape('home');for(let i=0;i<N*3;i+=9){goal[i]=h[i];goal[i+1]=h[i+1];goal[i+2]=h[i+2]}}
+ if(S.w==='love'){const h=shape('heart');for(let i=0;i<N*3;i+=9){goal[i]=h[i]*1.9;goal[i+1]=h[i+1]*1.5;goal[i+2]=h[i+2]}}}
 function paint(){if(!pts)return;const css=getComputedStyle(document.body),A=new THREE.Color(css.getPropertyValue('--a').trim()),B=new THREE.Color(css.getPropertyValue('--b').trim());
  for(let i=0;i<N;i++){const c=A.clone().lerp(B,R());col.set([c.r,c.g,c.b],i*3)}pts.geometry.attributes.color.needsUpdate=true}
 function boom(){if(pts)for(let i=0;i<N*3;i++)pos[i]+=(R()-.5)*30}
@@ -102,7 +110,7 @@ function init(){
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e}
 function screen(title,...kids){P.replaceChildren(el('h2',title),...kids);P.style.animation='none';P.offsetWidth;P.style.animation=''}
 function btn(label,fn,cls){const b=el('button',label,cls);b.onclick=fn;return b}
-function theme(w){document.body.classList.toggle('love',w==='love');paint()}
+function theme(w){document.body.classList.toggle('love',w==='love');document.body.classList.toggle('family',w==='family');paint()}
 
 const $song=document.getElementById('song');let clip=null;
 const vid=u=>(String(u).match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/)||[])[1];
@@ -129,30 +137,36 @@ function startShow(){endShow();P.classList.add('gone');
  waiting=setTimeout(()=>{P.style.display='none';play();
   const lines=['Happy New Year 2027',S.t],w=(S.n||'').split(/\s+/).filter(Boolean);for(let i=0;i<w.length;i+=3)lines.push(w.slice(i,i+3).join(' '));lines.push('With love, '+S.f);
   let t=0,last=-1;const d=clip?(clip.e?clip.e-clip.s:60):30;morph('name',S.t);
-  hearts=setInterval(()=>{const h=el('span',S.w==='love'?'💖':'💙','rise');h.style.left=R()*95+'vw';document.body.append(h);setTimeout(()=>h.remove(),5000)},450);
+  let n=0;hearts=setInterval(()=>{const fam=S.w==='family',list=members();const h=el('span',fam?list[n++%list.length]:S.w==='love'?'💖':'💙',fam?'lan':'rise');h.style.left=R()*80+'vw';document.body.append(h);setTimeout(()=>h.remove(),fam?9000:5000)},S.w==='family'?1100:450);
   running=setInterval(()=>{t+=.2;const i=Math.min(lines.length-1,Math.floor(t/d*lines.length));
    if(i!==last){last=i;words(lines[i])}
    if(t>=d)finish()},200)},1200)}
+const members=()=>{const l=String(S.k||'').split(',').map(x=>x.trim()).filter(Boolean);return l.length?l:[S.t]};
+const BLESS=['good health and long, happy days.','peace in your heart every morning.','a dream coming true this year.','laughter that fills the whole house.','success in everything you begin.'];
+function lanterns(){const out=el('p','','note');screen('Light a blessing 🏮',...members().map((m,i)=>btn('🏮 '+m,()=>{out.textContent=m+', I wish you '+BLESS[i%5];boom();morph('name',m)})),out,btn('↻ Play again',()=>{fireworks(false);receive()},'go'),btn('Send one back',home))}
 function finish(){endShow();stop();fireworks(true);morph('name',S.t);
+ if(S.w==='family'){lanterns();return}
  screen('Forever yours to replay, '+S.t,btn('↻ Play again',()=>{fireworks(false);receive()},'go'),btn('Send one back',home))}
 
 function home(){endShow();stop();fireworks(false);S={};theme('friend');morph('text','2027');
- screen('Happy New Year! Who is on your mind?',...Object.keys(WHO).map(k=>btn(WHO[k].t,()=>{S.w=k;theme(k);morph(k==='love'?'heart':'galaxy');gap()})))}
+ screen('Happy New Year! Who is on your mind?',...Object.keys(WHO).map(k=>btn(WHO[k].t,()=>{S.w=k;theme(k);morph(SKY[k]);k==='family'?rel():gap()})))}
+function rel(){screen('Who at home is this for?',...Object.keys(REL).map(r=>btn(r,()=>{S.r=r;gap()})),btn('← Back',home))}
 function gap(){screen('Since when have you not talked?',...Object.keys(GAP).map(g=>btn(g,()=>{S.g=g;mood()})),btn('← Back',home))}
 function mood(){screen('What’s your mood?',...Object.keys(WHO[S.w].moods).map(m=>btn(m,()=>{S.m=m;morph('sphere');write()})),btn('← Back',gap))}
 function write(){
  const f=el('input'),t=el('input'),m=el('textarea');f.placeholder='Your name';t.placeholder=S.w==='love'?'Their name or pet name':'Friend’s name';f.maxLength=t.maxLength=20;m.rows=4;m.maxLength=400;
- m.value=GAP[S.g]+'\n'+WHO[S.w].moods[S.m];
+ m.value=(S.w==='family'?REL[S.r]+'\n':'')+GAP[S.g]+'\n'+WHO[S.w].moods[S.m];
  const out=el('input');out.readOnly=true;out.placeholder='Your link appears here';
+ const k=el('input');k.placeholder='Family names: Maa, Papa, Riya';k.maxLength=120;if(S.w==='family'){t.placeholder='Greet them as, e.g. Maa';t.value=S.r==='Whole family'?'Family':S.r==='Mom'?'Maa':S.r==='Dad'?'Papa':''}
  const u=el('input'),a=el('input'),z=el('input');u.placeholder='YouTube song link (optional)';a.placeholder='Song starts at, e.g. 0:45';z.placeholder='Song ends at, e.g. 1:30';
  const test=()=>{if(!vid(u.value)){u.value='';u.placeholder='Paste a valid YouTube link';return}load(vid(u.value),secs(a.value),secs(z.value));play()};
- const link=()=>{Object.assign(S,{v:vid(u.value)||'',s:secs(a.value),e:secs(z.value)});Object.assign(S,{f:f.value.trim()||'Someone',t:t.value.trim()||(S.w==='love'?'love':'friend'),n:m.value});return location.href.split('#')[0]+'#'+new URLSearchParams(S)};
- screen('Write it your way',f,t,m,u,a,z,btn('▶ Test song part',test),
+ const link=()=>{Object.assign(S,{k:S.w==='family'?k.value:'',v:vid(u.value)||'',s:secs(a.value),e:secs(z.value)});Object.assign(S,{f:f.value.trim()||'Someone',t:t.value.trim()||(S.w==='love'?'love':'friend'),n:m.value});return location.href.split('#')[0]+'#'+new URLSearchParams(S)};
+ screen('Write it your way',f,t,m,...(S.w==='family'?[k]:[]),u,a,z,btn('▶ Test song part',test),
   btn('Copy magic link',async()=>{out.value=link();try{await navigator.clipboard.writeText(out.value);out.select()}catch(e){out.select()}},'go'),
   btn('WhatsApp',()=>open('https://wa.me/?text='+encodeURIComponent('✨ Open your New Year surprise: '+link()))),
   btn('Preview',()=>{link();receive()}),btn('← Back',mood),out)}
-function receive(){endShow();stop();theme(S.w);morph('heart');load(S.v,S.s,S.e);
- const env=el('div','','env');for(const c of ['back','paper','front','flap','seal'])env.append(el('div',c==='seal'?(S.w==='love'?'❤️':'💙'):c==='paper'?'For '+S.t:'',c));
+function receive(){endShow();stop();theme(S.w);morph(SKY[S.w]);load(S.v,S.s,S.e);
+ const env=el('div','','env');for(const c of ['back','paper','front','flap','seal'])env.append(el('div',c==='seal'?ICON[S.w]:c==='paper'?'For '+S.t:'',c));
  let opened=false;env.onclick=()=>{if(opened)return;opened=true;env.classList.add('open');boom();morph('name',S.t);setTimeout(letter,2200)};
  screen('A letter for '+S.t,env,el('p','Tap the heart to open'))}
 function letter(){morph('name',S.t);const go=()=>startShow();
